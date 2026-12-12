@@ -9,7 +9,7 @@ import (
 
 var sizes = []string{"KB", "MB", "GB", "TB", "PB", "EB"}
 
-func GetPathSize(path string, hidden, recursive bool) (int64, error) {
+func GetPathSize(path string, human, hidden, recursive bool) (string, error) {
 	var result int64
 	var iter func(path string) error
 
@@ -56,10 +56,10 @@ func GetPathSize(path string, hidden, recursive bool) (int64, error) {
 	}
 
 	err := iter(path)
-	return result, err
+	return formatSize(result, human), err
 }
 
-func FormatSize(size int64, human bool) string {
+func formatSize(size int64, human bool) string {
 	if !human || size < 1024 {
 		return fmt.Sprintf("%dB", size)
 	}

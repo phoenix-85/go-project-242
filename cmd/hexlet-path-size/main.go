@@ -49,11 +49,11 @@ func main() {
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			path := cmd.StringArg("path")
-			size, err := code.GetPathSize(path, all, recursive)
+			size, err := code.GetPathSize(path, human, all, recursive)
 			if err != nil {
 				return err
 			}
-			fmt.Printf("%s\t%s\n", code.FormatSize(size, human), path)
+			fmt.Printf("%s\t%s\n", size, path)
 			return nil
 		},
 	}
