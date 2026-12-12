@@ -1,6 +1,11 @@
 package pathsize
 
-import "os"
+import (
+	"fmt"
+	"os"
+)
+
+var sizes = []string{"KB", "MB", "GB", "TB", "PB", "EB"}
 
 func GetPathSize(path string) (int64, error) {
 	fileInfo, err := os.Lstat(path)
@@ -27,4 +32,20 @@ func GetPathSize(path string) (int64, error) {
 	}
 
 	return result, nil
+}
+
+func FormatSize(size int64, human bool) string {
+	if !human || size < 1024 {
+		return fmt.Sprintf("%dB", size)
+	}
+
+	var m string
+	f := float64(size)
+
+	for i := 0; i < len(sizes) || f > 1024; i++ {
+		m = sizes[i]
+		f /= 1024
+	}
+
+	return fmt.Sprintf("%.1f%s", f, m)
 }

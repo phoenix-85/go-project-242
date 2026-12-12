@@ -11,12 +11,23 @@ import (
 )
 
 func main() {
+	var human bool
+
 	cmd := cli.Command{
 		Name:  "hexlet-path-size",
 		Usage: "print size of a file or directory",
 		Arguments: []cli.Argument{
 			&cli.StringArg{
 				Name: "path",
+			},
+		},
+		Flags: []cli.Flag{
+			&cli.BoolFlag{
+				Name:        "human",
+				Aliases:     []string{"H"},
+				Value:       false,
+				Usage:       "human-readable sizes (auto-select unit)",
+				Destination: &human,
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
@@ -26,7 +37,10 @@ func main() {
 				return err
 			}
 
-			fmt.Printf("%dB\t%s", size, path)
+			if human {
+
+			}
+			fmt.Printf("%s\t%s", pathsize.FormatSize(size, human), path)
 			return nil
 		},
 	}
