@@ -1,7 +1,7 @@
 package main
 
 import (
-	pathsize "code"
+	"code"
 	"context"
 	"fmt"
 	"log"
@@ -49,11 +49,11 @@ func main() {
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			path := cmd.StringArg("path")
-			size, err := pathsize.GetPathSize(path, all, recursive)
+			size, err := code.GetPathSize(path, all, recursive)
 			if err != nil {
 				return err
 			}
-			fmt.Printf("%s\t%s\n", pathsize.FormatSize(size, human), path)
+			fmt.Printf("%s\t%s\n", code.FormatSize(size, human), path)
 			return nil
 		},
 	}
