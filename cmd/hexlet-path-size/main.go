@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	var human, all bool
+	var human, all, recursive bool
 
 	cmd := cli.Command{
 		Name:  "hexlet-path-size",
@@ -23,10 +23,19 @@ func main() {
 		},
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
+				Name:        "recursive",
+				Aliases:     []string{"r"},
+				Value:       false,
+				Usage:       "recursive size of directories",
+				DefaultText: "false",
+				Destination: &recursive,
+			},
+			&cli.BoolFlag{
 				Name:        "human",
 				Aliases:     []string{"H"},
 				Value:       false,
 				Usage:       "human-readable sizes (auto-select unit)",
+				DefaultText: "false",
 				Destination: &human,
 			},
 			&cli.BoolFlag{
@@ -34,20 +43,17 @@ func main() {
 				Aliases:     []string{"a"},
 				Value:       false,
 				Usage:       "include hidden files and directories",
+				DefaultText: "false",
 				Destination: &all,
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			path := cmd.StringArg("path")
-			size, err := pathsize.GetPathSize(path, all)
+			size, err := pathsize.GetPathSize(path, all, recursive)
 			if err != nil {
 				return err
 			}
-
-			if human {
-
-			}
-			fmt.Printf("%s\t%s", pathsize.FormatSize(size, human), path)
+			fmt.Printf("%s\t%s\n", pathsize.FormatSize(size, human), path)
 			return nil
 		},
 	}

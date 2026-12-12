@@ -3,39 +3,60 @@ package pathsize
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
 var sizes = []string{"KB", "MB", "GB", "TB", "PB", "EB"}
 
-func GetPathSize(path string, hidden bool) (int64, error) {
-	fileInfo, err := os.Lstat(path)
-	if err != nil {
-		return 0, err
-	}
-
-	if !fileInfo.IsDir() {
-		return fileInfo.Size(), nil
-	}
-
-	entries, err := os.ReadDir(path)
-	if err != nil {
-		return 0, err
-	}
-
+func GetPathSize(path string, hidden, recursive bool) (int64, error) {
 	var result int64
-	for _, entry := range entries {
-		info, err := entry.Info()
+	var iter func(path string) error
+
+	iter = func(path string) error {
+		info, err := os.Lstat(path)
 		if err != nil {
-			return 0, err
+			return err
 		}
-		if strings.HasPrefix(info.Name(), ".") && !hidden {
-			continue
+
+		if !info.IsDir() {
+			result += info.Size()
+			return nil
 		}
-		result += info.Size()
+
+		entries, err := os.ReadDir(path)
+		if err != nil {
+			return err
+		}
+
+		for _, entry := range entries {
+			name := entry.Name()
+
+			if strings.HasPrefix(name, ".") && !hidden {
+				continue
+			}
+
+			entryPath := filepath.Join(path, name)
+
+			info, err := os.Lstat(entryPath)
+			if err != nil {
+				return err
+			}
+
+			if info.IsDir() && recursive {
+				if err := iter(entryPath); err != nil {
+					return err
+				}
+			} else {
+				result += info.Size()
+			}
+		}
+
+		return nil
 	}
 
-	return result, nil
+	err := iter(path)
+	return result, err
 }
 
 func FormatSize(size int64, human bool) string {
@@ -46,7 +67,7 @@ func FormatSize(size int64, human bool) string {
 	var m string
 	f := float64(size)
 
-	for i := 0; i < len(sizes) || f > 1024; i++ {
+	for i := 0; i < len(sizes) && f >= 1024; i++ {
 		m = sizes[i]
 		f /= 1024
 	}
