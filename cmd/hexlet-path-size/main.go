@@ -1,7 +1,9 @@
 package main
 
 import (
+	pathsize "code"
 	"context"
+	"fmt"
 	"log"
 	"os"
 
@@ -16,6 +18,16 @@ func main() {
 			&cli.StringArg{
 				Name: "path",
 			},
+		},
+		Action: func(ctx context.Context, cmd *cli.Command) error {
+			path := cmd.StringArg("path")
+			size, err := pathsize.GetPathSize(path)
+			if err != nil {
+				return err
+			}
+
+			fmt.Printf("%dB\t%s", size, path)
+			return nil
 		},
 	}
 
