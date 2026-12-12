@@ -49,7 +49,7 @@ func main() {
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			path := cmd.StringArg("path")
-			size, err := code.GetPathSize(path, human, all, recursive)
+			size, err := code.GetPathSize(path, recursive, all, human)
 			if err != nil {
 				return err
 			}

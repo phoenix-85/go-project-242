@@ -9,7 +9,7 @@ import (
 
 var sizes = []string{"KB", "MB", "GB", "TB", "PB", "EB"}
 
-func GetPathSize(path string, human, hidden, recursive bool) (string, error) {
+func GetPathSize(path string, recursive, hidden, human bool) (string, error) {
 	var result int64
 	var iter func(path string) error
 
@@ -43,20 +43,15 @@ func GetPathSize(path string, human, hidden, recursive bool) (string, error) {
 				return err
 			}
 
-			if fi.IsDir() {
-				// Не заходим во вложенные директории без recursive.
-				if !recursive {
-					continue
-				}
-
+			if fi.IsDir() && recursive {
 				if err := iter(entryPath); err != nil {
 					return err
 				}
-
-				continue
 			}
 
-			result += fi.Size()
+			if !fi.IsDir() {
+				result += fi.Size()
+			}
 		}
 
 		return nil
