@@ -38,20 +38,19 @@ func GetPathSize(path string, human, hidden, recursive bool) (string, error) {
 
 			entryPath := filepath.Join(path, name)
 
-			info, err := os.Lstat(entryPath)
+			fi, err := os.Lstat(entryPath)
 			if err != nil {
 				return err
 			}
 
-			if info.IsDir() && recursive {
-				result += info.Size()
+			if fi.IsDir() && recursive {
 				if err := iter(entryPath); err != nil {
 					return err
 				}
 			}
 
-			if !info.IsDir() {
-				result += info.Size()
+			if !fi.IsDir() {
+				result += fi.Size()
 			}
 		}
 
