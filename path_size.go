@@ -43,15 +43,20 @@ func GetPathSize(path string, human, hidden, recursive bool) (string, error) {
 				return err
 			}
 
-			if fi.IsDir() && recursive {
+			if fi.IsDir() {
+				// Не заходим во вложенные директории без recursive.
+				if !recursive {
+					continue
+				}
+
 				if err := iter(entryPath); err != nil {
 					return err
 				}
+
+				continue
 			}
 
-			if !fi.IsDir() {
-				result += fi.Size()
-			}
+			result += fi.Size()
 		}
 
 		return nil
