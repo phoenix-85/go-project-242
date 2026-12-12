@@ -47,7 +47,9 @@ func GetPathSize(path string, human, hidden, recursive bool) (string, error) {
 				if err := iter(entryPath); err != nil {
 					return err
 				}
-			} else {
+			}
+
+			if !info.IsDir() {
 				result += info.Size()
 			}
 		}
