@@ -9,7 +9,7 @@ import (
 
 var sizes = []string{"KB", "MB", "GB", "TB", "PB", "EB"}
 
-func GetPathSize(path string, recursive, hidden, human bool) (string, error) {
+func GetPathSize(path string, recursive, human, hidden bool) (string, error) {
 	var result int64
 	var iter func(path string) error
 
