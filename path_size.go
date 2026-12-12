@@ -3,11 +3,12 @@ package pathsize
 import (
 	"fmt"
 	"os"
+	"strings"
 )
 
 var sizes = []string{"KB", "MB", "GB", "TB", "PB", "EB"}
 
-func GetPathSize(path string) (int64, error) {
+func GetPathSize(path string, hidden bool) (int64, error) {
 	fileInfo, err := os.Lstat(path)
 	if err != nil {
 		return 0, err
@@ -27,6 +28,9 @@ func GetPathSize(path string) (int64, error) {
 		info, err := entry.Info()
 		if err != nil {
 			return 0, err
+		}
+		if strings.HasPrefix(info.Name(), ".") && !hidden {
+			continue
 		}
 		result += info.Size()
 	}

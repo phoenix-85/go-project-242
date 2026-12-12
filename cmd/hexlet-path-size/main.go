@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	var human bool
+	var human, all bool
 
 	cmd := cli.Command{
 		Name:  "hexlet-path-size",
@@ -29,10 +29,17 @@ func main() {
 				Usage:       "human-readable sizes (auto-select unit)",
 				Destination: &human,
 			},
+			&cli.BoolFlag{
+				Name:        "all",
+				Aliases:     []string{"a"},
+				Value:       false,
+				Usage:       "include hidden files and directories",
+				Destination: &all,
+			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			path := cmd.StringArg("path")
-			size, err := pathsize.GetPathSize(path)
+			size, err := pathsize.GetPathSize(path, all)
 			if err != nil {
 				return err
 			}
